@@ -1,0 +1,29 @@
+# FAIReR step 6a — Dockerfile to TRAIN / BUILD the model
+# Build:  docker build -f Dockerfile.train -t mXXX-train .
+# Run:    docker run --rm -v "$PWD/weights:/model/weights" mXXX-train
+#
+# Fill every <...>. Match the Python version to your Colab run (`!python --version`).
+
+FROM python:<3.x>-slim
+
+# System deps (add r-base, build-essential, etc. only if the model needs them)
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        git wget ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /model
+
+# Pinned environment — every package with ==version
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Code (+ data if licence allows redistribution; otherwise download it)
+COPY src/ src/
+COPY data/ data/
+# RUN wget -q -O data/train.csv "<zenodo/figshare URL>"
+
+# Reproducibility: fixed seed, deterministic hashing
+ENV PYTHONHASHSEED=<seed> \
+    SEED=<seed>
+
+CMD ["python", "src/train.py", "--seed", "<seed>", "--out", "weights/"]

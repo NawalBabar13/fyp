@@ -1,0 +1,29 @@
+# FAIReR step 6b — Dockerfile to LOAD the trained model and PREDICT
+# Build:  docker build -f Dockerfile.predict -t mXXX-predict .
+# Run:    docker run --rm -v "$PWD/out:/out" mXXX-predict
+# Own input: docker run --rm -v "$PWD/in:/in" -v "$PWD/out:/out" mXXX-predict \
+#              --input /in/my_input.<ext> --output /out/predictions.csv
+
+FROM python:<3.x>-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        wget ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /model
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY src/ src/
+
+# Trained weights: copy if small, otherwise download from the original release
+COPY weights/ weights/
+# RUN mkdir -p weights && wget -q -O weights/<file> "<original weights URL>" \
+#     && echo "<sha256>  weights/<file>" | sha256sum -c -
+
+# Small example input with known expected output (lets reviewers verify in 1 min)
+COPY examples/ examples/
+
+ENTRYPOINT ["python", "src/predict.py"]
+CMD ["--input", "examples/<example_input>", "--output", "/out/predictions.csv"]

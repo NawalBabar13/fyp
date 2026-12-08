@@ -1,0 +1,23 @@
+@prefix bqbiol: <http://biomodels.net/biology-qualifiers/> .
+@prefix bqmodel: <http://biomodels.net/model-qualifiers/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<#M007>
+    dcterms:title "GMWI2 (Gut Microbiome Wellness Index 2)" ;
+    dcterms:description "Lasso-penalised logistic regression that predicts health status (healthy vs non-healthy) from the presence/absence of 3,200 gut microbial taxa in a stool metagenome's MetaPhlAn3 taxonomic profile." ;
+    dcterms:license "MIT" ;
+    dcterms:creator "Nawal Babar, Washma Sajjad" ;
+    dcterms:created "2026-11-29" ;
+    bqmodel:isDescribedBy <https://doi.org/10.1038/s41467-024-51651-9> ;
+    bqmodel:isDerivedFrom <https://github.com/danielchang2002/GMWI2> ;
+    bqbiol:hasProperty <http://edamontology.org/topic_3174> ;
+    bqbiol:hasProperty <http://edamontology.org/topic_3697> ;
+    bqbiol:hasProperty <http://edamontology.org/topic_3474> ;
+    bqbiol:hasProperty <http://edamontology.org/topic_3360> ;
+    bqbiol:hasProperty <http://edamontology.org/operation_2990> ;
+    bqbiol:hasProperty <http://edamontology.org/operation_3659> ;
+    bqbiol:hasProperty <http://edamontology.org/format_3475> ;
+    bqbiol:hasProperty <http://purl.obolibrary.org/obo/NCIT_C13234> ;
+    bqbiol:occursIn <http://purl.obolibrary.org/obo/UBERON_0001988> ;
+    bqbiol:hasTaxon <http://purl.obolibrary.org/obo/NCBITaxon_408170> ;
+    bqbiol:hasTaxon <http://purl.obolibrary.org/obo/NCBITaxon_9606> .

@@ -1,0 +1,60 @@
+# FAIReR step 7 — model metadata (one file per model)
+# Fill this, then:  python tools/make_metadata.py metadata/metadata.yaml
+# -> writes metadata.ttl (RDF annotation) + metadata.json (DOME-style summary)
+#
+# Ontology IDs: look each up on OLS (https://www.ebi.ac.uk/ols4) and paste the exact CURIE.
+# Never guess an ID.
+
+model:
+  id: M009                                  # your tracker ID
+  name: "<e.g. Macrel AMP classifier>"
+  description: "<1-2 sentences: what it predicts, from what input>"
+  version: "<release/tag of the weights you used>"
+  licence: "<SPDX id, e.g. MIT / CC-BY-4.0>"
+  framework: "<scikit-learn / PyTorch / TensorFlow / ...>"
+  format: "<native (.pkl/.pt/.h5) and/or ONNX>"
+  repository: "<original GitHub/Zenodo URL>"
+
+publication:
+  doi: "<10.xxxx/...>"
+  citation: "<Author et al. Year, Journal>"
+
+curation:
+  curators: [Nawal Babar, Washma Sajjad]
+  affiliation: SINES, NUST
+  date: "<YYYY-MM-DD>"
+  reproduction_status: "<match | deviation | partial | pending>"
+  reproduction_notes: "<findings, e.g. ONNX lacks OOB correction>"
+
+# --- DOME sections (Data, Optimization, Model, Evaluation) ---
+data:
+  source: "<dataset URL / accession>"
+  provenance: "<where it came from, how obtained>"
+  splits: "<train/val/test sizes and how split>"
+  preprocessing: "<steps>"
+  redundancy_check: "<overlap between train and test? how checked>"
+optimization:
+  algorithm: "<e.g. Random Forest, ResNet-18 (CIFAR variant)>"
+  hyperparameters: "<key values, incl. thresholds>"
+  seed: "<int, or: not provided>"
+model_details:
+  input: "<e.g. peptide sequences, FASTA>"
+  output: "<e.g. AMP probability, class label>"
+  interpretability: "<black box / feature importances / ...>"
+evaluation:
+  test_set: "<name>"
+  metrics:                                  # published vs ours
+    - {name: accuracy, published: "<x>", reproduced: "<y>"}
+    - {name: MCC,      published: "<x>", reproduced: "<y>"}
+
+# --- Ontology annotations (CURIEs from OLS) ---
+annotations:
+  edam_topic:     ["<EDAM:topic_xxxx>"]       # field, e.g. proteomics, metagenomics
+  edam_operation: ["<EDAM:operation_xxxx>"]   # task, e.g. classification/prediction
+  edam_data:      ["<EDAM:data_xxxx>"]        # input data type
+  edam_format:    ["<EDAM:format_xxxx>"]      # input file format
+  go:             []                        # biological process, if relevant
+  ncit:           []                        # disease / clinical concept
+  uberon:         []                        # anatomy, if relevant
+  cl:             []                        # cell type, if relevant
+  ncbitaxon:      []                        # organism, e.g. NCBITaxon:9606

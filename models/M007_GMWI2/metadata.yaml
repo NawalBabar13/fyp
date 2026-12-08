@@ -1,0 +1,58 @@
+# M007 GMWI2 — FAIReR step 7 metadata
+# Regenerate RDF:  python tools/make_metadata.py metadata.yaml
+# Ontology IDs verified 2026-11-29 (EDAM release table; UBERON; NCBI Taxonomy).
+
+model:
+  id: M007
+  name: "GMWI2 (Gut Microbiome Wellness Index 2)"
+  description: "Lasso-penalised logistic regression that predicts health status (healthy vs non-healthy) from the presence/absence of 3,200 gut microbial taxa in a stool metagenome's MetaPhlAn3 taxonomic profile."
+  version: "1.6 (repo commit 9850ec74d9ba88c2589cf3e25696b14a846acda2)"
+  licence: "MIT"
+  framework: "scikit-learn LogisticRegression (penalty=l1, solver=liblinear)"
+  format: "native joblib (GMWI2_model.joblib); no ONNX shipped"
+  repository: "https://github.com/danielchang2002/GMWI2"
+
+publication:
+  doi: "10.1038/s41467-024-51651-9"
+  citation: "Chang D, Gupta VK et al. Gut Microbiome Wellness Index 2 enhances health status prediction from gut microbiome taxonomic profiles. Nat Commun 2024"
+
+curation:
+  curators: [Nawal Babar, Washma Sajjad]
+  affiliation: "SINES, NUST"
+  date: "2026-11-29"
+  reproduction_status: "match"
+  reproduction_notes: "Retrained model reproduces training balanced accuracy 0.7989 and scores the authors' example SRR1761667 as 1.401777 (published 1.401777; diff 6e-15). Findings: (1) the headline 0.799 is a training-set figure; inter-study validation (leave-one-study-out) gives 0.7576; (2) notebook pins scipy==1.11.1, which cannot install on Python 3.13, ran with scipy 1.16.3 without effect on results; (3) 10-fold CV split is seeded with np.random.randint, so the notebook's 10-fold numbers are not reproducible run-to-run; fixed to seed 42 here (0.7873); (4) the manuscript notebook does not save the trained model; the released weights live separately in src/GMWI2/GMWI2_databases/."
+
+# --- DOME ---
+data:
+  source: "https://github.com/danielchang2002/GMWI2/blob/9850ec74d9ba88c2589cf3e25696b14a846acda2/manuscript/data.zip (training_set.csv, sha256 of zip 665a10b6...65fe8ce)"
+  provenance: "8,069 publicly available stool shotgun metagenomes from 54 published studies, profiled by the authors with MetaPhlAn3 (mpa_v30_CHOCOPhlAn_201901); labels from original study metadata"
+  splits: "No held-out test set. Model trained on all 8,069 samples (5,547 healthy, 2,522 non-healthy across 11 disease phenotypes). Evaluated by training fit, 10-fold CV, LOOCV and inter-study validation (leave-one-study-out)"
+  preprocessing: "Relative abundances of 3,200 taxa (all ranks, incl. UNKNOWN/unclassified) binarised as present if > 1e-5"
+  redundancy_check: "Inter-study validation holds out whole studies, limiting study-level leakage; no explicit check for duplicate subjects across studies"
+optimization:
+  algorithm: "L1-penalised logistic regression, class_weight=balanced"
+  hyperparameters: "C=0.03 selected from [0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1, 3] by inter-study validation balanced accuracy; decision threshold 0 (score > 0 = healthy); presence cutoff 1e-5"
+  seed: "42 (model random_state); 10-fold split unseeded in original notebook"
+model_details:
+  input: "MetaPhlAn3 taxonomic profile (TSV) of a stool metagenome, run with --unknown_estimation"
+  output: "GMWI2 score (logit); > 0 predicts healthy, < 0 non-healthy"
+  interpretability: "Interpretable: 95 non-zero taxon coefficients"
+evaluation:
+  test_set: "No independent test set; inter-study validation across 54 studies"
+  metrics:
+    - {name: training balanced accuracy, published: 0.7989, reproduced: 0.7989}
+    - {name: inter-study validation balanced accuracy, published: "not stated in notebook output", reproduced: 0.7576}
+    - {name: 10-fold CV balanced accuracy (seed 42), published: "varies per run", reproduced: 0.7873}
+    - {name: example score SRR1761667, published: 1.4017773651306447, reproduced: 1.4017773651306509}
+
+annotations:
+  edam_topic:     ["EDAM:topic_3174", "EDAM:topic_3697", "EDAM:topic_3474", "EDAM:topic_3360"]   # Metagenomics, Microbial ecology, Machine learning, Biomarkers
+  edam_operation: ["EDAM:operation_2990", "EDAM:operation_3659"]   # Classification, Regression analysis
+  edam_data:      []
+  edam_format:    ["EDAM:format_3475"]                             # TSV
+  go:             []
+  ncit:           ["NCIT:C13234"]                                  # Feces
+  uberon:         ["UBERON:0001988"]                               # feces
+  cl:             []
+  ncbitaxon:      ["NCBITaxon:408170", "NCBITaxon:9606"]           # human gut metagenome, Homo sapiens

@@ -1,0 +1,35 @@
+# M007 GMWI2 — FAIReR step 6b: LOAD the trained model and PREDICT
+#
+# Build:  docker build -f Dockerfile.predict -t m007-gmwi2-predict .
+# Test:   docker run --rm -v "$PWD/out:/out" m007-gmwi2-predict
+#         -> SRR1761667 GMWI2 = 1.401777 (matches examples/expected_output.csv)
+# Own samples (MetaPhlAn3 profiles, --unknown_estimation, mpa_v30_CHOCOPhlAn_201901):
+#   docker run --rm -v "$PWD/my_profiles:/in" -v "$PWD/out:/out" m007-gmwi2-predict \
+#       --model weights/GMWI2_model.joblib --input /in --output /out/predictions.csv
+#
+# Scope: starts from taxonomic profiles. Raw FASTQ -> profile (QC, Bowtie2, MetaPhlAn3)
+# is the authors' bioconda tool `gmwi2=1.6` and is not repackaged here.
+
+FROM python:3.13-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /model
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Authors' released trained model, pinned to a commit + checksum
+ARG GMWI2_COMMIT=9850ec74d9ba88c2589cf3e25696b14a846acda2
+RUN mkdir -p weights && curl -fsSL -o weights/GMWI2_model.joblib \
+        https://raw.githubusercontent.com/danielchang2002/GMWI2/${GMWI2_COMMIT}/src/GMWI2/GMWI2_databases/GMWI2_model.joblib \
+    && echo "5db7e708f984f4d167e90a52bd83e9f09df302745bea527348f43791214646a3  weights/GMWI2_model.joblib" | sha256sum -c -
+
+COPY src/ src/
+COPY examples/ examples/
+
+ENTRYPOINT ["python", "src/predict.py"]
+CMD ["--model", "weights/GMWI2_model.joblib", \
+     "--input", "examples/SRR1761667_metaphlan.txt", \
+     "--output", "/out/predictions.csv"]

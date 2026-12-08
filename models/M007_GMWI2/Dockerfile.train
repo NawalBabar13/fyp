@@ -1,0 +1,31 @@
+# M007 GMWI2 — FAIReR step 6a: rebuild the environment and RETRAIN the model
+#
+# Build:  docker build -f Dockerfile.train -t m007-gmwi2-train .
+# Run:    docker run --rm -v "$PWD/weights:/model/weights" -v "$PWD/results:/model/results" m007-gmwi2-train
+#
+# Expected (verified 2026-11-29): training balanced accuracy 0.7989, ISV 0.7576,
+# 10-fold (seed 42) 0.7873. Runtime ~1 min on a laptop CPU, ~2 GB RAM.
+
+FROM python:3.13-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /model
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Authors' pooled training data (8,069 metagenomes), pinned to a commit + checksum
+ARG GMWI2_COMMIT=9850ec74d9ba88c2589cf3e25696b14a846acda2
+RUN curl -fsSL -o data.zip \
+        https://raw.githubusercontent.com/danielchang2002/GMWI2/${GMWI2_COMMIT}/manuscript/data.zip \
+    && echo "665a10b62ca0bb525ac0b050d93c39b5f5eecc951bc21d78f34d0635a65fe8ce  data.zip" | sha256sum -c - \
+    && python -c "import zipfile; zipfile.ZipFile('data.zip').extractall('.')" \
+    && rm data.zip
+
+COPY src/ src/
+
+ENV PYTHONHASHSEED=42
+
+CMD ["python", "src/train.py", "--data", "data/training_set.csv", "--out", "weights", "--results", "results", "--isv"]

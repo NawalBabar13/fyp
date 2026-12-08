@@ -1,0 +1,11 @@
+agent/
+.venv/
+venv/
+out/
+**/data/
+*.zip
+.env
+__pycache__/
+.DS_Store
+staging/
+logs/
