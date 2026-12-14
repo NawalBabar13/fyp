@@ -1,0 +1,36 @@
+# M009 Macrel (AMP classifier) — FAIReR step 6b: LOAD the trained model and PREDICT
+#
+# Build:  docker build -f Dockerfile.predict -t m009-macrel-predict .
+# Test:   docker run --rm -v "$PWD/out:/out" m009-macrel-predict
+#         -> out/predictions.csv, identical to examples/expected_output.csv; its AMP_probability
+#            agrees with the authors' examples/expected.prediction (macrel v1.6.1, 3 decimals)
+# Own peptides (FASTA, ideally < 100 aa):
+#   docker run --rm -v "$PWD/my_peptides:/in" -v "$PWD/out:/out" m009-macrel-predict \
+#       --model weights/AMP.onnx.gz --input /in/peptides.faa --output /out/predictions.csv
+#
+# Scope: AMP classifier only, on peptide sequences. Macrel's hemolysis model and its
+# contigs/reads modes (gene calling, assembly) are not repackaged here.
+
+FROM python:3.13-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /model
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Authors' released model (ONNX), macrel v1.6.1, pinned to the release commit + checksum
+ARG MACREL_COMMIT=190462605913844dca74b184869755609fbb20b2
+RUN mkdir -p weights && curl -fsSL -o weights/AMP.onnx.gz \
+        https://raw.githubusercontent.com/BigDataBiology/macrel/${MACREL_COMMIT}/macrel/data/models/AMP.onnx.gz \
+    && echo "0a674ef6f774c26e6d2f80d550df3fc54973ae05bfeee1b9dfd905e027a4a388  weights/AMP.onnx.gz" | sha256sum -c -
+
+COPY src/ src/
+COPY examples/ examples/
+
+ENTRYPOINT ["python", "src/predict.py"]
+CMD ["--model", "weights/AMP.onnx.gz", \
+     "--input", "examples/expep.faa.gz", \
+     "--output", "/out/predictions.csv"]

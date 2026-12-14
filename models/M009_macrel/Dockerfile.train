@@ -1,0 +1,44 @@
+# M009 Macrel (AMP classifier) — FAIReR step 6a: rebuild the environment and RETRAIN the model
+#
+# Build:  docker build -f Dockerfile.train -t m009-macrel-train .
+# Run:    docker run --rm -v "$PWD/weights:/model/weights" -v "$PWD/results:/model/results" m009-macrel-train
+#
+# Expected: Path A (retrain + OOB) and Path B (shipped ONNX) metrics as in the notebook —
+# see README. Runtime and RAM: see README.
+
+FROM python:3.13-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /model
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Train (AmPEP-derived, 3,268 AMP + 165,138 non-AMP) and test (Xiao et al. 2013, 920 + 920) sets.
+# The authors' train/README.md says to extract the test set by hand from PDF supplements; this is the
+# already-extracted copy in the authors' own macrel2020benchmark repo, pinned to a commit + checksum.
+ARG BENCH_COMMIT=8af911517a16907ab930023c37ca54ddbc8b6ca6
+RUN mkdir -p data \
+    && for f in AMP.train.faa.gz AMP.test.faa.gz; do \
+         curl -fsSL -o data/$f \
+           https://raw.githubusercontent.com/BigDataBiology/macrel2020benchmark/${BENCH_COMMIT}/homology_effects/old_files/$f; \
+       done \
+    && printf '%s\n' \
+       "8a233b532417d1b4fb1a5f99ca269dca15ba841592e88de6719d7783aa359da3  data/AMP.train.faa.gz" \
+       "5ef4d00a679274e2a82de70e5dd56a51626ff0f5f1b6161f72bace04aa89c6ab  data/AMP.test.faa.gz" \
+       | sha256sum -c -
+
+# Shipped model (for Path B), macrel v1.6.1, pinned to the release commit + checksum.
+# Kept outside weights/ so the weights volume mount does not hide it.
+ARG MACREL_COMMIT=190462605913844dca74b184869755609fbb20b2
+RUN mkdir -p shipped && curl -fsSL -o shipped/AMP.onnx.gz \
+        https://raw.githubusercontent.com/BigDataBiology/macrel/${MACREL_COMMIT}/macrel/data/models/AMP.onnx.gz \
+    && echo "0a674ef6f774c26e6d2f80d550df3fc54973ae05bfeee1b9dfd905e027a4a388  shipped/AMP.onnx.gz" | sha256sum -c -
+
+COPY src/ src/
+
+ENV PYTHONHASHSEED=42
+
+CMD ["python", "src/train.py", "--data", "data", "--onnx", "shipped/AMP.onnx.gz", "--out", "weights", "--results", "results"]

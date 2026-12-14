@@ -1,0 +1,4 @@
+out/
+weights/
+results/
+src/*.ipynb

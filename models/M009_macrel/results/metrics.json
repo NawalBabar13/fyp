@@ -1,0 +1,80 @@
+{
+  "n_train_AMP": 3268,
+  "n_train_NAMP": 165138,
+  "n_test_AMP": 920,
+  "n_test_NAMP": 920,
+  "n_features": 22,
+  "published_table1": {
+    "Accuracy": 0.95,
+    "Sensitivity": 0.9,
+    "Specificity": 0.998,
+    "Precision": 0.998,
+    "MCC": 0.9
+  },
+  "test_in_train_overlap": 1672,
+  "pathA_retrain_oob": {
+    "Accuracy": 0.9347826086956522,
+    "Sensitivity": 0.8717391304347826,
+    "Specificity": 0.9978260869565218,
+    "Precision": 0.9975124378109452,
+    "MCC": 0.876560880552059,
+    "confusion_matrix_AMP_NAMP": [
+      [
+        802,
+        118
+      ],
+      [
+        2,
+        918
+      ]
+    ]
+  },
+  "pathA_oob_score": 0.9914432977447359,
+  "pathB_prime_retrain_no_oob": {
+    "Accuracy": 0.9885869565217391,
+    "Sensitivity": 0.9771739130434782,
+    "Specificity": 1.0,
+    "Precision": 1.0,
+    "MCC": 0.977428581147164,
+    "confusion_matrix_AMP_NAMP": [
+      [
+        899,
+        21
+      ],
+      [
+        0,
+        920
+      ]
+    ]
+  },
+  "pathB_shipped_onnx": {
+    "Accuracy": 0.9875,
+    "Sensitivity": 0.975,
+    "Specificity": 1.0,
+    "Precision": 1.0,
+    "MCC": 0.9753048303966929,
+    "confusion_matrix_AMP_NAMP": [
+      [
+        897,
+        23
+      ],
+      [
+        0,
+        920
+      ]
+    ]
+  },
+  "onnx_vs_retrained": {
+    "label_agreement": 0.9989130434782608,
+    "max_abs_prob_diff": 0.2504949965099297
+  },
+  "environment": {
+    "python": "3.13.18",
+    "sklearn": "1.6.1",
+    "numpy": "2.1.3",
+    "pandas": "2.2.3",
+    "macrel": "1.6.1",
+    "onnxruntime": "1.32.0"
+  },
+  "runtime_s": 75.9
+}

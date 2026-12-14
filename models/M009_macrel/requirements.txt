@@ -1,0 +1,15 @@
+# Python 3.13 (Colab). The M009 Colab run did not print package versions (see README finding 6):
+# numpy/pandas/scikit-learn = Colab's preinstalled versions recorded in the same period's M007 run
+# (the notebook's `pip install` does not upgrade them); macrel/onnxruntime/pyrodigal/atomicwrites/requests =
+# what `pip install macrel onnxruntime` resolved to. Verified by reproducing the notebook's numbers in Docker.
+macrel==1.6.1
+onnxruntime==1.32.0
+numpy==2.1.3
+pandas==2.2.3
+scikit-learn==1.6.1
+scipy==1.16.3
+joblib==1.6.0
+threadpoolctl==3.6.0
+pyrodigal==3.7.1
+atomicwrites==1.4.0
+requests==2.34.2

@@ -1,0 +1,22 @@
+@prefix bqbiol: <http://biomodels.net/biology-qualifiers/> .
+@prefix bqmodel: <http://biomodels.net/model-qualifiers/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<#M009>
+    dcterms:title "Macrel AMP classifier (antimicrobial peptide prediction)" ;
+    dcterms:description "Random forest (101 trees) that predicts whether a peptide sequence is antimicrobial (AMP vs non-AMP) from 22 sequence-derived physicochemical features computed by Macrel; distributed as an ONNX model (AMP.onnx.gz)." ;
+    dcterms:license "MIT" ;
+    dcterms:creator "Nawal Babar, Washma Sajjad" ;
+    dcterms:created "2026-12-14" ;
+    bqmodel:isDescribedBy <https://doi.org/10.7717/peerj.10555> ;
+    bqmodel:isDerivedFrom <https://github.com/BigDataBiology/macrel> ;
+    bqbiol:hasProperty <http://edamontology.org/topic_0078> ;
+    bqbiol:hasProperty <http://edamontology.org/topic_3474> ;
+    bqbiol:hasProperty <http://edamontology.org/topic_0123> ;
+    bqbiol:hasProperty <http://edamontology.org/topic_3174> ;
+    bqbiol:hasProperty <http://edamontology.org/operation_2990> ;
+    bqbiol:hasProperty <http://edamontology.org/operation_2423> ;
+    bqbiol:hasProperty <http://edamontology.org/operation_0250> ;
+    bqbiol:hasProperty <http://edamontology.org/data_2976> ;
+    bqbiol:hasProperty <http://edamontology.org/format_1929> ;
+    bqbiol:hasProperty <http://edamontology.org/format_3752> .

@@ -1,0 +1,108 @@
+{
+  "model": {
+    "id": "M009",
+    "name": "Macrel AMP classifier (antimicrobial peptide prediction)",
+    "description": "Random forest (101 trees) that predicts whether a peptide sequence is antimicrobial (AMP vs non-AMP) from 22 sequence-derived physicochemical features computed by Macrel; distributed as an ONNX model (AMP.onnx.gz).",
+    "version": "macrel 1.6.1 (repo commit 190462605913844dca74b184869755609fbb20b2)",
+    "licence": "MIT",
+    "framework": "scikit-learn RandomForestClassifier (n_estimators=101, random_state=12345), exported with skl2onnx",
+    "format": "ONNX (AMP.onnx.gz, shipped); our retrained native model as joblib",
+    "repository": "https://github.com/BigDataBiology/macrel"
+  },
+  "publication": {
+    "doi": "10.7717/peerj.10555",
+    "citation": "Santos-Junior CD, Pan S, Zhao XM, Coelho LP. Macrel: antimicrobial peptide screening in genomes and metagenomes. PeerJ 8:e10555 (2020)"
+  },
+  "curation": {
+    "curators": [
+      "Nawal Babar",
+      "Washma Sajjad"
+    ],
+    "affiliation": "SINES, NUST",
+    "date": "2026-12-14",
+    "reproduction_status": "deviation",
+    "reproduction_notes": "Reproduced both evaluation paths from the authors' train/train-models.py. Path A (retrain + out-of-bag correction) gives accuracy 0.935, sensitivity 0.872, MCC 0.877 vs published 0.95 / 0.90 / 0.90 (Table 1). Path B (shipped ONNX, plain inference) scores the authors' example identically to their expected output (897 of 897 AMPs; probabilities equal to 3 decimals). See README findings for the ONNX/OOB gap, the training-test overlap, and the fragile benchmark-data provenance."
+  },
+  "data": {
+    "source": "Train AMP.train.faa.gz (3,268 AMP + 165,138 non-AMP) and test AMP.test.faa.gz (920 AMP + 920 non-AMP), from github.com/BigDataBiology/macrel2020benchmark at commit 8af9115, path homology_effects/old_files/",
+    "provenance": "Training set from AmPEP (Bhadra et al. 2018); benchmark test set from Xiao et al. (2013). Row counts match the paper exactly. The authors' train/README.md documents the test set as needing manual extraction from two PDF supplements of Xiao et al.; the copy used here is a pre-extracted version in the authors' own repository (see README finding 4).",
+    "splits": "Fixed train/test split as distributed. 90.9% of test sequences also occur in the training set, so the authors use each such sequence's out-of-bag training prediction instead of a held-out prediction.",
+    "preprocessing": "22 physicochemical features per peptide computed by macrel.AMP_features.fasta_features (macrel v1.6.1); sequences with non-standard amino acids skipped.",
+    "redundancy_check": "Large train/test sequence overlap (90.9%); the authors' OOB-substitution is the mitigation, not removal of the overlap."
+  },
+  "optimization": {
+    "algorithm": "Random forest, 101 trees, class labels AMP/NAMP",
+    "hyperparameters": "n_estimators=101, random_state=12345, oob_score=True (training), n_jobs set at runtime; decision threshold AMP_probability > 0.5",
+    "seed": "12345 (RandomForestClassifier random_state)"
+  },
+  "model_details": {
+    "input": "Peptide FASTA (ideally < 100 aa); internally the 22 Macrel features",
+    "output": "Per peptide: AMP_probability and is_AMP (probability > 0.5)",
+    "interpretability": "Random forest over 22 interpretable physicochemical features; no per-prediction explanation shipped"
+  },
+  "evaluation": {
+    "test_set": "Xiao et al. (2013) benchmark, 920 AMP + 920 non-AMP",
+    "metrics": [
+      {
+        "name": "accuracy (Path A, retrain + OOB)",
+        "published": 0.95,
+        "reproduced": 0.9348
+      },
+      {
+        "name": "sensitivity (Path A, retrain + OOB)",
+        "published": 0.9,
+        "reproduced": 0.8717
+      },
+      {
+        "name": "MCC (Path A, retrain + OOB)",
+        "published": 0.9,
+        "reproduced": 0.8766
+      },
+      {
+        "name": "accuracy (Path B, shipped ONNX)",
+        "published": "not reported for ONNX",
+        "reproduced": 0.9875
+      },
+      {
+        "name": "sensitivity (Path B, shipped ONNX)",
+        "published": "not reported for ONNX",
+        "reproduced": 0.975
+      },
+      {
+        "name": "MCC (Path B, shipped ONNX)",
+        "published": "not reported for ONNX",
+        "reproduced": 0.9753
+      },
+      {
+        "name": "example expep.faa.gz (shipped ONNX)",
+        "published": "897 AMP, probs to 3 dp",
+        "reproduced": "897 AMP, identical to 3 dp"
+      }
+    ]
+  },
+  "annotations": {
+    "edam_topic": [
+      "EDAM:topic_0078",
+      "EDAM:topic_3474",
+      "EDAM:topic_0123",
+      "EDAM:topic_3174"
+    ],
+    "edam_operation": [
+      "EDAM:operation_2990",
+      "EDAM:operation_2423",
+      "EDAM:operation_0250"
+    ],
+    "edam_data": [
+      "EDAM:data_2976"
+    ],
+    "edam_format": [
+      "EDAM:format_1929",
+      "EDAM:format_3752"
+    ],
+    "go": [],
+    "ncit": [],
+    "uberon": [],
+    "cl": [],
+    "ncbitaxon": []
+  }
+}
