@@ -1,0 +1,49 @@
+# M003 AMR-EnsembleNet — FAIReR step 6a: rebuild the environment and RETRAIN
+#
+# Build:  docker build -f Dockerfile.train -t m003-amr-train .
+# Smoke:  docker run --rm -v "$PWD/out/weights:/model/weights" -v "$PWD/out/results:/model/results" \
+#             m003-amr-train --antibiotics CIP --epochs 2
+# Full:   ... m003-amr-train --antibiotics CIP GEN --epochs 150
+#
+# Runtime: the 1D CNN embeds a 60,936-position sequence into 64 dimensions and
+# runs six convolutional blocks over it, so one epoch is ~7 min on 4 laptop CPU
+# cores and the authors' 150-epoch schedule is a GPU job (they used a Colab T4).
+# What was verified here (2026-12-15) is the 2-epoch smoke test: the container
+# builds, loads the data, trains and saves all three artefacts, and writes
+# metrics. The headline numbers in README come from the released weights via
+# Dockerfile.predict, not from this container. See README finding 8.
+#
+# Needs ~6 GB RAM for the CNN at batch size 32; use --batch-size 8 for less.
+
+FROM python:3.12-slim
+
+# NOTE: kept byte-identical to Dockerfile.predict's apt + pip layers so that the
+# two images share one BuildKit cache entry for the ~500 MB of wheels.
+RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /model
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Giessen SNP matrix: 809 E. coli isolates x 60,936 SNPs, from the ORIGINAL
+# source (ML-iAMR, Ren et al.), pinned to a commit + checksum.
+ARG MLIAMR_COMMIT=d7688c6b04ca930081a93777ec57b47bf12ff81e
+RUN curl -fsSL -o Giessen_dataset.zip \
+        https://raw.githubusercontent.com/YunxiaoRen/ML-iAMR/${MLIAMR_COMMIT}/Giessen_dataset.zip \
+    && echo "f81d9d48c283b56a68f649d4ee0fd5185f16283cb336831bb18f53fff0bd6b02  Giessen_dataset.zip" \
+        | sha256sum -c - \
+    && python -c "import zipfile; zipfile.ZipFile('Giessen_dataset.zip').extractall('data')" \
+    && rm Giessen_dataset.zip
+
+COPY src/ src/
+
+ENV PYTHONHASHSEED=42
+ENV TF_CPP_MIN_LOG_LEVEL=2
+
+ENTRYPOINT ["python", "src/train.py"]
+CMD ["--data", "data/Giessen_dataset/cip_ctx_ctz_gen_multi_data.csv", \
+     "--pheno", "data/Giessen_dataset/cip_ctx_ctz_gen_pheno.csv", \
+     "--antibiotics", "CIP", "GEN", \
+     "--out", "weights", "--results", "results"]

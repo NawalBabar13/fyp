@@ -1,0 +1,55 @@
+# M003 AMR-EnsembleNet — FAIReR step 6b: LOAD the released artefacts and PREDICT
+#
+# Build:  docker build -f Dockerfile.predict -t m003-amr-predict .
+# Test:   docker run --rm -v "$PWD/out:/out" m003-amr-predict
+#         -> 6 CIP isolates scored, matches examples/expected_output.csv
+#
+# Reproduce the published test-set metrics (needs the 97 MB SNP matrix, which is
+# downloaded by Dockerfile.train, or extract Giessen_dataset.zip yourself):
+#   docker run --rm -v "$PWD/data:/data" -v "$PWD/out:/out" m003-amr-predict \
+#       --antibiotic CIP --input /data/Giessen_dataset/cip_ctx_ctz_gen_multi_data.csv \
+#       --labels /data/Giessen_dataset/cip_ctx_ctz_gen_pheno.csv --split test \
+#       --output /out/predictions_CIP.csv --metrics /out/metrics_CIP.json
+#
+# Expected (verified 2026-12-15): CIP MCC 0.9260, GEN MCC 0.4030 — both equal to
+# the published values to 4 dp. ~3 min per antibiotic on a laptop CPU, ~4 GB RAM.
+#
+# Scope: starts from the Giessen SNP matrix (60,936 integer-encoded SNP calls per
+# isolate). Raw reads -> SNP matrix (assembly, alignment, variant calling) is the
+# ML-iAMR pipeline and is not repackaged here.
+
+FROM python:3.12-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /model
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Authors' released artefacts, pinned to release v1.0.0 (published 2025-09-26)
+# and verified by checksum. Three per antibiotic: the 1D CNN and the XGBoost
+# model, which are the two ensemble members, and the Random Forest BASELINE
+# (see README finding 1 — it is not part of the ensemble).
+ARG RELEASE=https://github.com/Saiful185/AMR-EnsembleNet/releases/download/v1.0.0
+RUN mkdir -p weights && cd weights && \
+    for ab in CIP CTX CTZ GEN; do \
+        curl -fsSL -O "${RELEASE}/AMR_cnn1d_model_${ab}.keras" && \
+        curl -fsSL -O "${RELEASE}/AMR_xgboost_model_${ab}.json" && \
+        curl -fsSL -O "${RELEASE}/AMR_RF_model_${ab}.pkl" ; \
+    done
+COPY weights/SHA256SUMS weights/SHA256SUMS
+RUN cd weights && sha256sum -c SHA256SUMS
+
+COPY src/ src/
+COPY examples/ examples/
+
+ENV PYTHONHASHSEED=42
+ENV TF_CPP_MIN_LOG_LEVEL=2
+
+ENTRYPOINT ["python", "src/predict.py"]
+CMD ["--antibiotic", "CIP", \
+     "--weights", "weights", \
+     "--input", "examples/example_input.csv", \
+     "--output", "/out/predictions.csv"]

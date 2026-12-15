@@ -1,0 +1,5 @@
+# Release artefacts are downloaded by the Dockerfiles and verified against
+# SHA256SUMS; only the checksum manifest is version-controlled.
+*.keras
+*.json
+*.pkl

@@ -1,0 +1,9 @@
+# The dataset is downloaded inside Dockerfile.train from the original source and
+# verified by checksum; a local copy must never be baked into an image.
+data/
+out/
+weights/*.keras
+weights/*.json
+weights/*.pkl
+src/*.ipynb
+__pycache__/
